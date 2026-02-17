@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { type GameMode, type PlayerCount } from "@/lib/gameState";
 import { PixelCharacter } from "./PixelDecorations";
 import StarField from "./StarField";
@@ -9,6 +9,7 @@ interface EndGameScreenProps {
   gameMode: GameMode;
   playerCount: PlayerCount;
   scores: [number, number];
+  muted: boolean;
   onPlayAgain: () => void;
   onHome: () => void;
 }
@@ -57,18 +58,56 @@ function getStarWarsEndGame(score: number) {
   };
 }
 
-export default function EndGameScreen({ gameMode, playerCount, scores, onPlayAgain, onHome }: EndGameScreenProps) {
+function playLaserSound(muted: boolean) {
+  if (muted) return;
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(800, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.8);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.2);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 1.2);
+
+    const noise = ctx.createBufferSource();
+    const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    noise.buffer = noiseBuffer;
+    const noiseGain = ctx.createGain();
+    noise.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noiseGain.gain.setValueAtTime(0.15, ctx.currentTime);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    noise.start(ctx.currentTime);
+    noise.stop(ctx.currentTime + 0.6);
+
+    setTimeout(() => ctx.close(), 2000);
+  } catch {}
+}
+
+export default function EndGameScreen({ gameMode, playerCount, scores, muted, onPlayAgain, onHome }: EndGameScreenProps) {
   const isStarWars = gameMode === "starwars";
   const totalScore = playerCount === 2 ? scores[0] + scores[1] : scores[0];
   const endGame = isStarWars ? getStarWarsEndGame(totalScore) : getRegularEndGame(totalScore);
 
   const [phase, setPhase] = useState<"speech" | "charge" | "laser" | "skeleton" | "gameover">("speech");
   const [showSpeech, setShowSpeech] = useState(false);
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
 
   useEffect(() => {
     const t1 = setTimeout(() => setShowSpeech(true), 300);
     const t2 = setTimeout(() => setPhase("charge"), 3500);
-    const t3 = setTimeout(() => setPhase("laser"), 4500);
+    const t3 = setTimeout(() => {
+      setPhase("laser");
+      playLaserSound(mutedRef.current);
+    }, 4500);
     const t4 = setTimeout(() => setPhase("skeleton"), 5500);
     const t5 = setTimeout(() => setPhase("gameover"), 6500);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); clearTimeout(t5); };
@@ -90,7 +129,7 @@ export default function EndGameScreen({ gameMode, playerCount, scores, onPlayAga
           </div>
         )}
 
-        <div className={`zack-endgame-container ${endGame.headGlow} ${phase === "skeleton" || phase === "gameover" ? "zack-laughing" : ""}`}>
+        <div className={`zack-endgame-container ${endGame.headGlow} ${phase === "laser" || phase === "skeleton" || phase === "gameover" ? "zack-laughing" : ""}`}>
           <img
             src={isStarWars ? zackVaderImg : "/images/zack.png"}
             alt="Zack"

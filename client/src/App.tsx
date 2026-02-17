@@ -134,6 +134,7 @@ function App() {
           gameMode={state.gameMode}
           playerCount={state.playerCount}
           scores={state.scores}
+          muted={state.muted}
           onPlayAgain={startGame}
           onHome={goHome}
         />
