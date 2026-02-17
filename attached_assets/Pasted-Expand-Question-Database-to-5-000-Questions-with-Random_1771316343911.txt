@@ -1,0 +1,230 @@
+Expand Question Database to 5,000 Questions with Randomized Difficulty System
+
+OBJECTIVE: Replace the current static 10-question arrays with a large randomized question bank system. The game should pull questions dynamically each playthrough so no two games feel the same.
+
+ARCHITECTURE CHANGE — Question Bank System
+Replace the existing regularQuestions and starWarsQuestions arrays with a new tiered question bank structure. Each question bank will be split into 5 difficulty tiers. Each game session will randomly pull questions from each tier to build the 10-question round.
+javascript// NEW QUESTION SELECTION LOGIC
+// Each game pulls:
+// Tier 1 (Easy):        Questions 1-2   → pull 2 random from tier1 pool
+// Tier 2 (Easy-Med):    Questions 3-4   → pull 2 random from tier2 pool
+// Tier 3 (Medium):      Questions 5-6   → pull 2 random from tier3 pool
+// Tier 4 (Med-Hard):    Questions 7-8   → pull 2 random from tier4 pool
+// Tier 5 (Hard):        Questions 9-10  → pull 2 random from tier5 pool
+
+function buildGameRound(questionBank) {
+  const round = [];
+  for (let tier = 1; tier <= 5; tier++) {
+    const pool = questionBank[`tier${tier}`];
+    const shuffled = pool.sort(() => Math.random() - 0.5);
+    round.push(shuffled[0], shuffled[1]); // Pick 2 random from each tier
+  }
+  return round;
+}
+This means with 1,000 questions per tier (500 per game mode), the combinations are essentially infinite.
+
+DATABASE STRUCTURE
+Create a new file called questions.js (or questions_db.js) and export two massive objects:
+javascriptconst REGULAR_QUESTION_BANK = {
+  tier1: [ /* ~200 easy questions */ ],
+  tier2: [ /* ~200 easy-medium questions */ ],
+  tier3: [ /* ~200 medium questions */ ],
+  tier4: [ /* ~200 medium-hard questions */ ],
+  tier5: [ /* ~200 hard questions */ ]
+};
+
+const STARWARS_QUESTION_BANK = {
+  tier1: [ /* ~200 easy questions */ ],
+  tier2: [ /* ~200 easy-medium questions */ ],
+  tier3: [ /* ~200 medium questions */ ],
+  tier4: [ /* ~200 medium-hard questions */ ],
+  tier5: [ /* ~200 hard questions */ ]
+};
+Each question object follows this format:
+javascript{
+  q: "Question text here?",
+  choices: ["A) Option one", "B) Option two", "C) Option three", "D) Option four"],
+  answer: "A",  // Always a single letter: A, B, C, or D
+  fact: "Optional fun fact shown after answer reveal." // Optional field
+}
+
+ANTI-REPEAT SYSTEM
+Track which questions have been used this session so the same question never appears twice in a single session, even if the player hits Play Again multiple times:
+javascript// Track used question IDs across replays in the same session
+const usedQuestionIds = {
+  regular: new Set(),
+  starwars: new Set()
+};
+
+// Give every question a unique ID when the DB loads
+function initializeQuestionIds(bank, prefix) {
+  Object.keys(bank).forEach(tier => {
+    bank[tier].forEach((q, index) => {
+      q.id = `${prefix}_${tier}_${index}`;
+    });
+  });
+}
+
+function buildGameRound(questionBank, modeKey) {
+  const round = [];
+  for (let tier = 1; tier <= 5; tier++) {
+    const pool = questionBank[`tier${tier}`].filter(
+      q => !usedQuestionIds[modeKey].has(q.id)
+    );
+    // If we've used them all, reset that tier's used pool
+    if (pool.length < 2) {
+      questionBank[`tier${tier}`].forEach(q => usedQuestionIds[modeKey].delete(q.id));
+    }
+    const freshPool = questionBank[`tier${tier}`].filter(
+      q => !usedQuestionIds[modeKey].has(q.id)
+    );
+    const shuffled = freshPool.sort(() => Math.random() - 0.5);
+    const picked = [shuffled[0], shuffled[1]];
+    picked.forEach(q => usedQuestionIds[modeKey].add(q.id));
+    round.push(...picked);
+  }
+  return round;
+}
+
+REGULAR MOVIE TRIVIA — FULL QUESTION BANK (5 Tiers × 200 Questions = 1,000 total)
+Generate all questions covering action, adventure, western, sci-fi, fantasy, and thriller films from 1975 to present. Here is the breakdown of what to generate for each tier:
+
+TIER 1 — Easy (200 questions)
+Topics: Iconic character names, famous quotes, main actors in blockbuster roles, basic plot points of the most well-known films. Films to draw from include: Star Wars, Indiana Jones, Jurassic Park, Back to the Future, The Lion King, Titanic, Avatar, The Avengers, Batman, Spider-Man, The Matrix, Gladiator, Top Gun, Rocky, Die Hard, Ghostbusters, E.T., Jaws, Home Alone, The Wizard of Oz remake era, Forrest Gump, Cast Away, Pirates of the Caribbean, Toy Story, Finding Nemo, Iron Man, The Dark Knight, Transformers, Hunger Games, and similar mega-franchises.
+Sample easy questions to include and build from:
+javascript{ q: "What is the name of the shark in Jaws (1975)?", choices: ["A) Bruce", "B) Chomper", "C) Jaws", "D) Spike"], answer: "A" },
+{ q: "In Ghostbusters (1984), what do the Ghostbusters use to trap ghosts?", choices: ["A) Ghost nets", "B) Proton packs and ghost traps", "C) Magic wands", "D) Vacuum cannons"], answer: "B" },
+{ q: "Who plays Rocky Balboa in the Rocky film series?", choices: ["A) Arnold Schwarzenegger", "B) Bruce Willis", "C) Sylvester Stallone", "D) Chuck Norris"], answer: "C" },
+{ q: "In The Lion King (1994), what is Simba's father's name?", choices: ["A) Mufasa", "B) Scar", "C) Rafiki", "D) Pumba"], answer: "A" },
+{ q: "What color pill does Neo take in The Matrix (1999)?", choices: ["A) Blue", "B) Green", "C) Red", "D) Yellow"], answer: "C" },
+// ... continue to 200 total
+
+TIER 2 — Easy-Medium (200 questions)
+Topics: Supporting characters, sequel details, director names for major films, franchise-specific terminology, famous scene details. Films include everything from Tier 1 plus: Lethal Weapon, Beverly Hills Cop, RoboCop, Total Recall, Predator, Aliens, The Abyss, Die Hard sequels, Cliffhanger, Speed, Twister, Con Air, Face/Off, The Rock, Mission Impossible series, Men in Black, Armageddon, Independence Day, True Lies, Point Break, Heat, Tombstone, Unforgiven, Braveheart, Gladiator, Troy, 300, Kingdom of Heaven, Conan the Barbarian, and similar.
+Sample questions:
+javascript{ q: "In Aliens (1986), what is the name of the company that employs the marines?", choices: ["A) OCP", "B) Umbrella Corp", "C) Weyland-Yutani", "D) Cyberdyne Systems"], answer: "C" },
+{ q: "Who directed Jurassic Park (1993)?", choices: ["A) James Cameron", "B) Steven Spielberg", "C) Ridley Scott", "D) Robert Zemeckis"], answer: "B" },
+{ q: "In Tombstone (1993), who says 'I'm your huckleberry'?", choices: ["A) Wyatt Earp", "B) Johnny Ringo", "C) Doc Holliday", "D) Virgil Earp"], answer: "C" },
+// ... continue to 200 total
+
+TIER 3 — Medium (200 questions)
+Topics: Plot twists, specific year of release, casting trivia (who was originally cast, who turned down roles), box office history, specific dialogue quotes, technical awards. Expand film coverage to include: Dune, No Country for Old Men, Sicario, Arrival, Interstellar, Inception, The Prestige, Memento, Shutter Island, Se7en, Fight Club, Silence of the Lambs, Hannibal, L.A. Confidential, Chinatown, Apocalypse Now, Full Metal Jacket, Platoon, Saving Private Ryan, Black Hawk Down, Collateral, Michael Mann films, John Woo films, and Tarantino films.
+Sample questions:
+javascript{ q: "In Se7en (1995), what is found in the box at the end of the film?", choices: ["A) A weapon", "B) Money", "C) Gwyneth Paltrow's character's head", "D) A ransom note"], answer: "C" },
+{ q: "Who was originally cast as Marty McFly in Back to the Future before Michael J. Fox?", choices: ["A) Johnny Depp", "B) Eric Stoltz", "C) Rob Lowe", "D) Tom Hanks"], answer: "B" },
+{ q: "In Inception (2010), what is the name of the spinning top that Cobb uses as a totem?", choices: ["A) The Spinner", "B) The Dreamer", "C) The Top", "D) The Totem has no name"], answer: "C" },
+// ... continue to 200 total
+
+TIER 4 — Medium-Hard (200 questions)
+Topics: Cinematographers, composers, specific production details, extended universe lore, lesser-known sequels and prequels, foreign-language action films, cult classics, deep-cut franchise details. Include films like: The Warriors, Escape from New York, Big Trouble in Little China, Flash Gordon, Krull, Willow, Legend, Labyrinth, Dark Crystal, Excalibur, Flash Gordon, Heavy Metal, Buckaroo Banzai, Cobra, Commando, Raw Deal, Running Man, Hard Boiled, The Killer, Once Upon a Time in the West, Leone spaghetti westerns, Sam Peckinpah films, early Cronenberg, early Verhoeven, John Carpenter deep cuts.
+Sample questions:
+javascript{ q: "In John Carpenter's The Thing (1982), what nationality is the research station that first encounters the alien?", choices: ["A) American", "B) British", "C) Norwegian", "D) Russian"], answer: "C" },
+{ q: "Who composed the score for Once Upon a Time in the West (1968)?", choices: ["A) Bernard Herrmann", "B) Ennio Morricone", "C) Nino Rota", "D) Jerry Goldsmith"], answer: "B" },
+{ q: "In Big Trouble in Little China (1986), what color are the Three Storms' hats?", choices: ["A) Black, White, and Red", "B) Gold, Silver, and Bronze", "C) Red, Green, and Yellow", "D) All black"], answer: "A" },
+// ... continue to 200 total
+
+TIER 5 — Hard (200 questions)
+Topics: Deep production trivia, obscure casting facts, specific runtime details, deleted scenes, original screenplay differences, cameos, technical film records, award nomination specifics, director's cut differences, shooting locations, stunt trivia. Push into deep cult territory and obscure details of major franchises.
+Sample questions:
+javascript{ q: "How many Oscars did the original Star Wars (1977) win at the 1978 Academy Awards?", choices: ["A) 4", "B) 6", "C) 7", "D) 10"], answer: "B" },
+{ q: "In Blade Runner (1982), how many versions of the film have been officially released?", choices: ["A) 3", "B) 5", "C) 7", "D) 9"], answer: "C" },
+{ q: "What real-life location was used for the exterior of the Overlook Hotel in The Shining (1980)?", choices: ["A) Timberline Lodge, Oregon", "B) Ahwahnee Hotel, California", "C) Banff Springs Hotel, Canada", "D) Stanley Hotel, Colorado"], answer: "A" },
+// ... continue to 200 total
+
+STAR WARS QUESTION BANK — 5 Tiers × 200 Questions = 1,000 total
+Cover all Star Wars films, animated series (Clone Wars, Rebels, Bad Batch), and live-action shows (Mandalorian, Andor, Obi-Wan, Book of Boba Fett, Ahsoka) as well as Legends/EU material for the harder tiers.
+
+TIER 1 — Easy (200 questions)
+Topics: Main character names, basic plot points of Episodes 4-6, iconic quotes, basic species and planet names, lightsaber colors of main characters.
+Sample:
+javascript{ q: "What is the name of Luke Skywalker's home planet?", choices: ["A) Alderaan", "B) Coruscant", "C) Tatooine", "D) Dagobah"], answer: "C" },
+{ q: "What does AT-AT stand for?", choices: ["A) All Terrain Armored Transport", "B) Advanced Tactical Attack Transport", "C) Armored Terrain Attack Tank", "D) All Terrain Attack Transport"], answer: "A" },
+{ q: "Who is Rey's father in the sequel trilogy?", choices: ["A) Luke Skywalker", "B) Han Solo", "C) Palpatine's son", "D) Mace Windu"], answer: "C" },
+// ... continue to 200 total
+
+TIER 2 — Easy-Medium (200 questions)
+Topics: Prequel trilogy details, supporting character names, ship names, Clone Wars basics, Episode details.
+Sample:
+javascript{ q: "What is the name of Anakin Skywalker's Padawan learner?", choices: ["A) Barriss Offee", "B) Ahsoka Tano", "C) Aayla Secura", "D) Luminara Unduli"], answer: "B" },
+{ q: "What planet is Obi-Wan Kenobi hiding on when Luke finds him in A New Hope?", choices: ["A) Alderaan", "B) Tattooine", "C) Dagobah", "D) Jedha"], answer: "B" },
+{ q: "In The Mandalorian, what is the real name of 'Baby Yoda'?", choices: ["A) Yodaling", "B) Grogu", "C) Yaddle Jr.", "D) Omi"], answer: "B" },
+// ... continue to 200 total
+
+TIER 3 — Medium (200 questions)
+Topics: Specific Clone Wars arcs, Rebels storylines, Rogue One and Solo details, deeper lore on the Force, Sith rules and history.
+Sample:
+javascript{ q: "What is the Rule of Two in the Sith Order?", choices: ["A) Two Sith must fight to determine the master", "B) There can only be a master and an apprentice", "C) Sith always travel and fight in pairs", "D) Two Sith Lords must approve all major decisions"], answer: "B" },
+{ q: "In Rogue One, what is the call sign of the team that steals the Death Star plans?", choices: ["A) Rogue One", "B) Gold Squadron", "C) Extraction Team Bravo", "D) Rebel Cell Aurek"], answer: "A" },
+{ q: "What species is Nute Gunray, the Trade Federation Viceroy?", choices: ["A) Muun", "B) Nemoidian", "C) Skakoan", "D) Givin"], answer: "B" },
+// ... continue to 200 total
+
+TIER 4 — Medium-Hard (200 questions)
+Topics: Andor series details, deep Clone Wars lore, EU/Legends characters and events, specific battle names, Force abilities by name, Order 66 specifics.
+Sample:
+javascript{ q: "In Andor, what is the name of the prison facility where Cassian is incarcerated?", choices: ["A) Fortress Inquisitorius", "B) Narkina 5", "C) Kessel Station", "D) Spice Mines Alpha"], answer: "B" },
+{ q: "What Jedi survived Order 66 and became the Grand Inquisitor's target in Rebels?", choices: ["A) Kanan Jarrus", "B) Ezra Bridger", "C) Cal Kestis", "D) Quinlan Vos"], answer: "A" },
+{ q: "In Clone Wars, what is the name of the arc where Ahsoka is framed for murder?", choices: ["A) The Martez Sisters Arc", "B) The Wrong Jedi Arc", "C) The Fugitive Arc", "D) The Framed Padawan Arc"], answer: "B" },
+// ... continue to 200 total
+
+TIER 5 — Hard (200 questions)
+Topics: Legends EU details, specific comic and novel references, obscure ship and weapon specs, behind-the-scenes production facts, specific dialogue attribution, original screenplay differences, George Lucas interview facts, deep Mandalorian lore, Sith lineage details.
+Sample:
+javascript{ q: "In Legends, who is the Dark Lord of the Sith that discovered the secret to eternal life through midi-chlorian manipulation?", choices: ["A) Darth Bane", "B) Darth Plagueis", "C) Darth Tenebrous", "D) Darth Vitiate"], answer: "B" },
+{ q: "What was the original title of the film that became Star Wars: A New Hope?", choices: ["A) The Star Wars", "B) Adventures of Luke Starkiller", "C) Journal of the Whills", "D) The Adventures of Annikin Starkiller"], answer: "A" },
+{ q: "In the Legends continuity, what is the name of the superweapon built by the Empire after the second Death Star was destroyed?", choices: ["A) Galaxy Gun", "B) Eclipse Star Destroyer", "C) Sun Crusher", "D) Darksaber"], answer: "A" },
+// ... continue to 200 total
+```
+
+---
+
+### IMPLEMENTATION INSTRUCTIONS FOR REPLIT AI
+```
+1. Create a new file called questions_db.js in the project root.
+
+2. In questions_db.js, build out REGULAR_QUESTION_BANK and STARWARS_QUESTION_BANK 
+   objects with 5 tiers each. Each tier should contain AT LEAST 200 unique questions 
+   (1,000 per mode, 2,000+ total). Use the sample questions above as seeds and 
+   generate the remaining questions following the same difficulty and topic guidelines 
+   for each tier. Make sure every question has exactly 4 choices labeled A through D 
+   and a single correct letter answer.
+
+3. In game.js, remove the old static question arrays entirely.
+
+4. Add script tag for questions_db.js BEFORE game.js in index.html:
+   <script src="questions_db.js"></script>
+   <script src="game.js"></script>
+
+5. Replace the game round builder with the new randomized tier-based buildGameRound() 
+   function shown above.
+
+6. Add the usedQuestionIds tracking system with the Set-based anti-repeat logic.
+
+7. Call initializeQuestionIds() once on page load for both banks:
+   initializeQuestionIds(REGULAR_QUESTION_BANK, 'regular');
+   initializeQuestionIds(STARWARS_QUESTION_BANK, 'starwars');
+
+8. When the player selects Regular Mode, call:
+   currentRound = buildGameRound(REGULAR_QUESTION_BANK, 'regular');
+
+9. When the player selects Star Wars Mode, call:
+   currentRound = buildGameRound(STARWARS_QUESTION_BANK, 'starwars');
+
+10. The rest of the game logic (rendering questions, checking answers, scoring, 
+    end sequences) remains exactly the same — only the question source changes.
+
+11. Optionally add a fun fact display after each answer reveal using the 
+    optional `fact` field on each question object, shown briefly before 
+    moving to the next question.
+
+OPTIONAL ENHANCEMENT — Question Variety Flags
+Tag questions with optional metadata so you can build future filters:
+javascript{
+  q: "Question text?",
+  choices: ["A) ...", "B) ...", "C) ...", "D) ..."],
+  answer: "B",
+  fact: "Fun fact about this answer.",
+  decade: "1980s",       // "1970s" | "1980s" | "1990s" | "2000s" | "2010s" | "2020s"
+  genre: "action",       // "action" | "scifi" | "fantasy" | "western" | "adventure" | "thriller"
+  franchise: "Indiana Jones"  // optional franchise tag
+}
+This sets you up for future features like "80s Only Mode" or "Sci-Fi Only Mode" without rebuilding the database.
