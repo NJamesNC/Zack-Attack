@@ -30,7 +30,7 @@ function getRegularEndGame(score: number) {
     };
   }
   return {
-    message: "You suck, you have lost your divinity and your honor. And now you will suffer a Zack-Attack!!!!",
+    message: "You suck, you have lost your dignity and your honor. And now you will suffer a Zack-Attack!!!!",
     headGlow: "",
     laserColor: "red",
   };
