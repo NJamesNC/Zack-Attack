@@ -92,10 +92,34 @@ export default function EndGameScreen({ gameMode, playerCount, scores, onPlayAga
         <div className={`zack-endgame-container ${endGame.headGlow} ${phase === "skeleton" || phase === "gameover" ? "zack-laughing" : ""}`}>
           {isStarWars && (
             <div className="vader-helmet-end">
-              <svg width="160" height="85" viewBox="0 0 160 85" className="vader-helmet-svg-end">
-                <path d="M15 85 Q15 15 80 5 Q145 15 145 85" fill="#1a1a1a" stroke="#333" strokeWidth="1.5" />
-                <path d="M30 85 Q30 30 80 18 Q130 30 130 85" fill="#222" />
-                <line x1="80" y1="5" x2="80" y2="30" stroke="#333" strokeWidth="1" />
+              <svg width="170" height="95" viewBox="0 0 170 95" className="vader-helmet-svg-end">
+                <defs>
+                  <radialGradient id="vhDomeEnd" cx="50%" cy="30%" r="60%">
+                    <stop offset="0%" stopColor="#3a3a3a" />
+                    <stop offset="100%" stopColor="#0d0d0d" />
+                  </radialGradient>
+                  <linearGradient id="vhShineEnd" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#555" stopOpacity="0.5" />
+                    <stop offset="40%" stopColor="#222" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M10 93 Q10 14 85 2 Q160 14 160 93" fill="url(#vhDomeEnd)" />
+                <path d="M10 93 Q10 14 85 2 Q160 14 160 93" fill="url(#vhShineEnd)" />
+                <path d="M22 93 Q22 26 85 14 Q148 26 148 93" fill="#151515" />
+                <path d="M10 93 L30 80 Q34 72 42 67 L60 62 L85 60 L110 62 L128 67 Q136 72 140 80 L160 93 Z" fill="#111" stroke="#2a2a2a" strokeWidth="0.8" />
+                <path d="M36 93 Q36 84 48 77 L66 70 L85 68 L104 70 L122 77 Q134 84 134 93 Z" fill="#0a0a0a" />
+                <line x1="85" y1="2" x2="85" y2="60" stroke="#2a2a2a" strokeWidth="1.2" />
+                <path d="M30 50 Q55 45 85 43 Q115 45 140 50" fill="none" stroke="#333" strokeWidth="1" />
+                <path d="M24 66 Q30 60 42 57" fill="none" stroke="#2a2a2a" strokeWidth="1.5" />
+                <path d="M146 66 Q140 60 128 57" fill="none" stroke="#2a2a2a" strokeWidth="1.5" />
+                <ellipse cx="62" cy="72" rx="10" ry="5" fill="#0a0a0a" stroke="#222" strokeWidth="0.6" />
+                <ellipse cx="108" cy="72" rx="10" ry="5" fill="#0a0a0a" stroke="#222" strokeWidth="0.6" />
+                <path d="M76 80 L85 87 L94 80" fill="none" stroke="#222" strokeWidth="1.2" />
+                <rect x="70" y="88" width="30" height="3.5" rx="1" fill="#1a1a1a" stroke="#333" strokeWidth="0.4" />
+                <circle cx="76" cy="89.8" r="1" fill="#333" />
+                <circle cx="81" cy="89.8" r="1" fill="#333" />
+                <circle cx="86" cy="89.8" r="1" fill="#333" />
+                <circle cx="91" cy="89.8" r="1" fill="#333" />
               </svg>
             </div>
           )}

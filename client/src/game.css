@@ -285,7 +285,7 @@ body {
 }
 .vader-helmet {
   position: absolute;
-  top: -30px;
+  top: -42px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
@@ -559,7 +559,7 @@ body {
 /* Vader Helmet End */
 .vader-helmet-end {
   position: absolute;
-  top: -38px;
+  top: -52px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;

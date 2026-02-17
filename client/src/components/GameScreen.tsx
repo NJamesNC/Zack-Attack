@@ -32,11 +32,34 @@ function DeathStar() {
 function VaderHelmet() {
   return (
     <div className="vader-helmet">
-      <svg width="130" height="70" viewBox="0 0 130 70" className="vader-helmet-svg">
-        <path d="M15 70 Q15 15 65 5 Q115 15 115 70" fill="#1a1a1a" stroke="#333" strokeWidth="1.5" />
-        <path d="M25 70 Q25 25 65 15 Q105 25 105 70" fill="#222" />
-        <path d="M35 60 Q35 35 65 28 Q95 35 95 60" fill="none" stroke="#444" strokeWidth="0.8" />
-        <line x1="65" y1="5" x2="65" y2="28" stroke="#333" strokeWidth="1" />
+      <svg width="140" height="80" viewBox="0 0 140 80" className="vader-helmet-svg">
+        <defs>
+          <radialGradient id="vhDome" cx="50%" cy="30%" r="60%">
+            <stop offset="0%" stopColor="#3a3a3a" />
+            <stop offset="100%" stopColor="#0d0d0d" />
+          </radialGradient>
+          <linearGradient id="vhShine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#555" stopOpacity="0.5" />
+            <stop offset="40%" stopColor="#222" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M10 78 Q10 12 70 2 Q130 12 130 78" fill="url(#vhDome)" />
+        <path d="M10 78 Q10 12 70 2 Q130 12 130 78" fill="url(#vhShine)" />
+        <path d="M20 78 Q20 22 70 12 Q120 22 120 78" fill="#151515" />
+        <path d="M10 78 L25 68 Q28 60 35 56 L50 52 L70 50 L90 52 L105 56 Q112 60 115 68 L130 78 Z" fill="#111" stroke="#2a2a2a" strokeWidth="0.8" />
+        <path d="M30 78 Q30 70 40 64 L55 58 L70 56 L85 58 L100 64 Q110 70 110 78 Z" fill="#0a0a0a" />
+        <line x1="70" y1="2" x2="70" y2="50" stroke="#2a2a2a" strokeWidth="1.2" />
+        <path d="M25 42 Q45 38 70 36 Q95 38 115 42" fill="none" stroke="#333" strokeWidth="1" />
+        <path d="M20 55 Q25 50 35 48" fill="none" stroke="#2a2a2a" strokeWidth="1.5" />
+        <path d="M120 55 Q115 50 105 48" fill="none" stroke="#2a2a2a" strokeWidth="1.5" />
+        <ellipse cx="50" cy="60" rx="8" ry="4" fill="#0a0a0a" stroke="#222" strokeWidth="0.6" />
+        <ellipse cx="90" cy="60" rx="8" ry="4" fill="#0a0a0a" stroke="#222" strokeWidth="0.6" />
+        <path d="M62 66 L70 72 L78 66" fill="none" stroke="#222" strokeWidth="1.2" />
+        <rect x="58" y="73" width="24" height="3" rx="1" fill="#1a1a1a" stroke="#333" strokeWidth="0.4" />
+        <circle cx="63" cy="74.5" r="0.8" fill="#333" />
+        <circle cx="67" cy="74.5" r="0.8" fill="#333" />
+        <circle cx="71" cy="74.5" r="0.8" fill="#333" />
+        <circle cx="75" cy="74.5" r="0.8" fill="#333" />
       </svg>
     </div>
   );
