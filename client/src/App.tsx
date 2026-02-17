@@ -1,14 +1,20 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { type GameState, type GameMode, type PlayerCount, initialGameState } from "@/lib/gameState";
-import { regularQuestions, starWarsQuestions } from "@/lib/questions";
+import { type Question, buildGameRound, initializeQuestionIds } from "@/lib/questions";
+import { REGULAR_QUESTION_BANK } from "@/lib/regularQuestionBank";
+import { STARWARS_QUESTION_BANK } from "@/lib/starWarsQuestionBank";
 import HomeScreen from "@/components/HomeScreen";
 import GameScreen from "@/components/GameScreen";
 import EndGameScreen from "@/components/EndGameScreen";
 import AudioManager from "@/components/AudioManager";
 import "@/game.css";
 
+initializeQuestionIds(REGULAR_QUESTION_BANK, "regular");
+initializeQuestionIds(STARWARS_QUESTION_BANK, "starwars");
+
 function App() {
   const [state, setState] = useState<GameState>(initialGameState);
+  const roundRef = useRef<Question[]>([]);
 
   const getTrack = () => {
     if (state.screen === "home") return "home" as const;
@@ -29,17 +35,22 @@ function App() {
   }, []);
 
   const startGame = useCallback(() => {
-    setState((s) => ({
-      ...s,
-      screen: "game",
-      currentQuestion: 0,
-      currentPlayer: 1,
-      scores: [0, 0],
-      selectedAnswer: null,
-      showResult: false,
-      gameOver: false,
-      musicStarted: true,
-    }));
+    setState((s) => {
+      const bank = s.gameMode === "starwars" ? STARWARS_QUESTION_BANK : REGULAR_QUESTION_BANK;
+      const modeKey = s.gameMode === "starwars" ? "starwars" : "regular";
+      roundRef.current = buildGameRound(bank, modeKey);
+      return {
+        ...s,
+        screen: "game",
+        currentQuestion: 0,
+        currentPlayer: 1,
+        scores: [0, 0],
+        selectedAnswer: null,
+        showResult: false,
+        gameOver: false,
+        musicStarted: true,
+      };
+    });
   }, []);
 
   const goHome = useCallback(() => {
@@ -56,8 +67,8 @@ function App() {
   }, []);
 
   const handleAnswer = useCallback((answer: string) => {
-    const questions = state.gameMode === "starwars" ? starWarsQuestions : regularQuestions;
-    const currentQ = questions[state.currentQuestion];
+    const currentQ = roundRef.current[state.currentQuestion];
+    if (!currentQ) return;
     const isCorrect = answer === currentQ.answer;
 
     setState((s) => {
@@ -70,10 +81,9 @@ function App() {
 
     setTimeout(() => {
       setState((s) => {
-        const questions = s.gameMode === "starwars" ? starWarsQuestions : regularQuestions;
         const nextQ = s.currentQuestion + 1;
 
-        if (nextQ >= questions.length) {
+        if (nextQ >= 10) {
           return { ...s, screen: "endgame", selectedAnswer: null, showResult: false };
         }
 
@@ -91,9 +101,9 @@ function App() {
         };
       });
     }, 1500);
-  }, [state.gameMode, state.currentQuestion]);
+  }, [state.currentQuestion]);
 
-  const questions = state.gameMode === "starwars" ? starWarsQuestions : regularQuestions;
+  const questions = roundRef.current;
 
   return (
     <>
@@ -114,7 +124,7 @@ function App() {
         />
       )}
 
-      {state.screen === "game" && state.currentQuestion < questions.length && (
+      {state.screen === "game" && questions.length > 0 && state.currentQuestion < questions.length && (
         <GameScreen
           gameMode={state.gameMode}
           playerCount={state.playerCount}
