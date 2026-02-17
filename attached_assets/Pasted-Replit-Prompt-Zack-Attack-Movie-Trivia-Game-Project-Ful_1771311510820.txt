@@ -1,0 +1,202 @@
+Replit Prompt: Zack-Attack Movie Trivia Game
+Project: Full-stack web app (mobile-responsive) called "Zack-Attack Movie Trivia Game"
+Build this as a single HTML/CSS/JavaScript app (no frameworks required). All game logic, animations, and audio should be handled in vanilla JS or with lightweight libraries.
+ASSETS NEEDED BEFORE YOU START:
+zack.png — A cropped face photo of Zack (user will upload this to the Replit project files)
+All music will be loaded via YouTube IFrame API or direct audio file URLs. Use the following:
+Home Screen BGM: Ennio Morricone – The Good, the Bad and the Ugly (find a royalty-free or embeddable version, or use a placeholder <audio> tag with src="home_music.mp3" that the user can swap in)
+Regular Trivia BGM: "A Real Hero" by Electric Youth & College (Drive OST) — same approach
+Star Wars Trivia BGM: Imperial March by John Williams — same approach
+All three audio tracks should loop, autoplay on user interaction, and have a mute/unmute button in the corner of each screen.
+SCREEN 1 — HOME / MAIN MENU
+Layout:
+White or dark background
+Title banner at the very top: *Zack-Attack Movie Trivia Game!* in bold italic, red text, black outline, large font (use CSS text-shadow or -webkit-text-stroke for the outline). Suggested font: 'Press Start 2P' from Google Fonts for pixel style.
+Pixel art decorations scattered around the banner and edges of the screen representing pop culture movies from the 70s, 80s, and 90s — use CSS pixel-art sprites or Unicode/emoji representations of: a lightsaber, DeLorean car, fedora hat, ghostbusters ghost, alien xenomorph silhouette, ET silhouette, Indiana Jones whip, Terminator sunglasses, etc. These can be done with styled <div> elements using pixel-art CSS or simple emoji with retro styling.
+Zack's face photo (zack.png) displayed centered below the banner, styled as a rounded or badge-like portrait.
+Background music from Ennio Morricone playing on loop (starts on first click/tap).
+Menu Options (styled as retro pixel buttons):
+[ 1 Player ] [ 2 Players ]
+
+[ Regular Movie Trivia ] [ Star Wars Trivia ]
+The player selects BOTH a player count AND a game mode before hitting a [ START GAME ] button. Highlight selected options visually. Store choices in JS variables: playerCount (1 or 2) and gameMode ("regular" or "starwars").
+SCREEN 2 — REGULAR MOVIE TRIVIA GAME
+Theme: Cinematic / action-adventure retro arcade feel
+BGM: "A Real Hero" — Electric Youth & College (loops, mute button in corner)
+Layout:
+Top area: Floating, bobbing/pulsing animated head of Zack (zack.png) — give it a subtle floating CSS animation (@keyframes float). This head reacts during end-game sequences.
+Middle area: Question display box with the current question number (e.g., "Question 3 of 10"), the question text, and 4 multiple-choice buttons (A, B, C, D)
+Score tracker displayed for each player (Player 1 score | Player 2 score if 2-player mode)
+Bottom area: One or two pixel-art digital character figures (simple 16x16 or 32x32 CSS pixel art humanoid sprites) — one per player, positioned at the bottom left and/or right.
+[ 🏠 Home ] button always visible in the top corner.
+In 2-player mode: Players alternate answering questions. Clearly indicate whose turn it is.
+QUESTIONS — Regular Mode
+All questions from 1975 to present, covering action, adventure, western, sci-fi, and fantasy genres. 10 questions per game, difficulty ramps up:
+const regularQuestions = [
+  // Q1 - Easy
+  { q: "In Star Wars (1977), what is the name of Han Solo's ship?",
+    choices: ["A) Millennium Falcon", "B) X-Wing", "C) TIE Fighter", "D) Death Star"],
+    answer: "A" },
+
+  // Q2 - Easy
+  { q: "In Jaws (1975), what does Chief Brody famously say when he first sees the shark?",
+    choices: ["A) 'We're gonna need a bigger net'", "B) 'We're gonna need a bigger boat'", "C) 'Get out of the water!'", "D) 'That's one big fish'"],
+    answer: "B" },
+
+  // Q3 - Easy-Medium
+  { q: "Which actor played Indiana Jones in Raiders of the Lost Ark (1981)?",
+    choices: ["A) Tom Selleck", "B) Clint Eastwood", "C) Harrison Ford", "D) Mel Gibson"],
+    answer: "C" },
+
+  // Q4 - Medium
+  { q: "In The Terminator (1984), what year does the Terminator travel back to?",
+    choices: ["A) 1984", "B) 1990", "C) 1982", "D) 1999"],
+    answer: "A" },
+
+  // Q5 - Medium
+  { q: "What is the name of the fictional African nation in Black Panther (2018)?",
+    choices: ["A) Zamunda", "B) Genosha", "C) Wakanda", "D) Latveria"],
+    answer: "C" },
+
+  // Q6 - Medium
+  { q: "In Back to the Future (1985), what speed must the DeLorean reach to time travel?",
+    choices: ["A) 100 mph", "B) 88 mph", "C) 75 mph", "D) 120 mph"],
+    answer: "B" },
+
+  // Q7 - Medium-Hard
+  { q: "Which director made the original Alien (1979)?",
+    choices: ["A) James Cameron", "B) John Carpenter", "C) Ridley Scott", "D) Steven Spielberg"],
+    answer: "C" },
+
+  // Q8 - Hard
+  { q: "In The Princess Bride (1987), what is the name of the giant who says 'Anybody want a peanut?'",
+    choices: ["A) Inigo", "B) Fezzik", "C) Vizzini", "D) Westley"],
+    answer: "B" },
+
+  // Q9 - Hard
+  { q: "In Mad Max: Fury Road (2015), what is the name of the warlord villain?",
+    choices: ["A) Lord Humungus", "B) Immortan Joe", "C) Master Blaster", "D) The Toecutter"],
+    answer: "B" },
+
+  // Q10 - Hardest
+  { q: "In Blade Runner (1982), what term is used for the bioengineered beings that Harrison Ford hunts?",
+    choices: ["A) Androids", "B) Synthetics", "C) Replicants", "D) Clones"],
+    answer: "C" }
+];
+END GAME LOGIC — Regular Mode
+After all 10 questions, trigger the appropriate sequence based on score:
+Score ≤ 5 (Lost):
+Zack head animates + audio plays (use speechSynthesis or a text overlay):
+"You suck, you have lost your divinity and your honor. And now you will suffer a Zack-Attack!!!!"
+→ Zack's eyes glow red (CSS red glow animation on the eyes area of the image)
+→ Red laser beam CSS animations shoot from Zack's eyes down toward the player figure(s)
+→ Player figure(s) transform into pixel skeleton sprites (CSS swap)
+→ Zack head laughs (shaking animation)
+→ "GAME OVER" rolls across the screen (CSS marquee or keyframe scroll animation) in red pixel font
+Score = 9 (So Close):
+"You were so close! But you didn't make it. So now you will suffer a Zack-Attack!!!!"
+→ Same red laser / skeleton / game over sequence as above
+Score = 10 (Winner... kinda):
+Zack head glows blue (CSS blue aura/glow)
+"Finally a worthy opponent! Congratulations, you have won. And as a reward you will suffer a Zack-Attack!!!!"
+→ Same red laser / skeleton / game over sequence as above
+All end sequences end with a [ Play Again ] and [ 🏠 Home ] button.
+SCREEN 3 — STAR WARS TRIVIA GAME
+Theme: Full Star Wars aesthetic
+BGM: Imperial March (loops, mute button)
+Layout:
+Dark space background — black with CSS star field (animated twinkling dots using JS canvas or CSS)
+Top area: Floating Death Star graphic (CSS circle with a dark band/divot — can be pure CSS art) in the upper portion of the screen, slightly animated (slow rotation or pulse)
+Zack's floating head (zack.png) with a Darth Vader helmet drawn on top using CSS/SVG overlay — no mask, just the dome helmet. The head floats and reacts during end sequences.
+Middle area: Question box, question number, question text, 4 multiple choice buttons styled with Star Wars / Imperial aesthetic (dark grey, red accents, Star Wars font if possible — use 'Orbitron' from Google Fonts as a substitute)
+Score tracker per player
+Bottom area: Small pixel-art character figure(s), Star Wars themed if possible (e.g., Jedi robe silhouette using CSS)
+Scattered Star Wars decorations around the screen edges: X-Wing, TIE Fighter, lightsaber, Yoda silhouette, Millennium Falcon — done with CSS pixel art or styled emoji/unicode
+[ 🏠 Home ] button always visible
+QUESTIONS — Star Wars Mode
+10 questions, easy to hard:
+const starWarsQuestions = [
+  // Q1 - Easy
+  { q: "What is the name of Luke Skywalker's home planet?",
+    choices: ["A) Alderaan", "B) Tatooine", "C) Dagobah", "D) Hoth"],
+    answer: "B" },
+
+  // Q2 - Easy
+  { q: "Who says 'May the Force be with you' first in the original Star Wars (1977)?",
+    choices: ["A) Obi-Wan Kenobi", "B) Yoda", "C) General Dodonna", "D) Han Solo"],
+    answer: "C" },
+
+  // Q3 - Easy-Medium
+  { q: "What color is Luke Skywalker's lightsaber in Return of the Jedi?",
+    choices: ["A) Blue", "B) Red", "C) Purple", "D) Green"],
+    answer: "D" },
+
+  // Q4 - Medium
+  { q: "What is the name of Boba Fett's ship?",
+    choices: ["A) Slave I", "B) Razor Crest", "C) Ghost", "D) Punishing One"],
+    answer: "A" },
+
+  // Q5 - Medium
+  { q: "In The Empire Strikes Back, on what planet does Luke train with Yoda?",
+    choices: ["A) Endor", "B) Hoth", "C) Dagobah", "D) Bespin"],
+    answer: "C" },
+
+  // Q6 - Medium
+  { q: "What species is Chewbacca?",
+    choices: ["A) Wookiee", "B) Ewok", "C) Twi'lek", "D) Zabrak"],
+    answer: "A" },
+
+  // Q7 - Medium-Hard
+  { q: "What is the Clone Army of the Republic cloned from?",
+    choices: ["A) Mace Windu", "B) Jango Fett", "C) Boba Fett", "D) Count Dooku"],
+    answer: "B" },
+
+  // Q8 - Hard
+  { q: "In Revenge of the Sith, on what planet does the final duel between Anakin and Obi-Wan take place?",
+    choices: ["A) Coruscant", "B) Geonosis", "C) Mustafar", "D) Utapau"],
+    answer: "C" },
+
+  // Q9 - Hard
+  { q: "What is the name of the Emperor's Royal Guard's weapon in Return of the Jedi?",
+    choices: ["A) Force pike", "B) Vibroblade", "C) Electro-staff", "D) Cortosis blade"],
+    answer: "A" },
+
+  // Q10 - Hardest
+  { q: "In A New Hope, what is the exact weakness in the Death Star that the Rebels exploit?",
+    choices: ["A) A faulty reactor core accessible from the surface", "B) An unshielded thermal exhaust port leading to the reactor", "C) A cracked hull panel near the equatorial trench", "D) An overloaded shield generator on the north pole"],
+    answer: "B" }
+];
+END GAME LOGIC — Star Wars Mode
+Score ≤ 6 (Lost):
+Zack/Vader head speaks:
+"I find your lack of knowledge disturbing. And now you will suffer a Zack-Attack!!!!"
+→ Death Star charges up (glowing green CSS pulse animation)
+→ Green laser beam fires from Death Star down toward player figure(s)
+→ Player figure(s) become pixel skeletons
+→ Zack head laughs (shake animation)
+→ "GAME OVER" scrolls across screen in green/red pixel font
+Score 7–9 (Close but no cigar):
+"I see you have been training, the padawan has grown. But you still suck! And now you will suffer a Zack-Attack!!!!"
+→ Same Death Star laser / skeleton / game over sequence
+Score = 10 (Ultimate Winner... still suffers):
+Zack/Vader head glows yellow (Force lightning / golden aura CSS effect)
+"You truly have become a Jedi master like your father before you. Most impressive. You have earned the priceless privilege of a Zack-Attack!!!!"
+→ Same Death Star laser / skeleton / game over sequence
+All end sequences end with [ Play Again ] and [ 🏠 Home ] buttons.
+TECHNICAL NOTES FOR REPLIT:
+Use localStorage to track scores if you want persistence, otherwise keep it session-only
+All screens should be mobile responsive — use CSS flexbox/grid, vw/vh units, and media queries so it works on phones
+Use Google Fonts — import 'Press Start 2P' for pixel/retro title text and 'Orbitron' for Star Wars mode
+The speech/dialogue from Zack's head can be implemented with window.speechSynthesis (Web Speech API, free, built into browsers) OR as styled text overlays that animate in. Using both (text + speech) is ideal.
+For laser beam animations, use CSS @keyframes with a thin colored <div> that scales from the head/Death Star down to the player figures
+For skeleton transformation, swap the player sprite's CSS class to a skeleton version on animation completion
+Put all audio in an /audio folder in Replit and reference with <audio> tags. User will need to add their own MP3 files named home_music.mp3, regular_music.mp3, and starwars_music.mp3
+zack.png should be placed in the root or /images folder of the Replit project
+FILE STRUCTURE SUGGESTION:
+/index.html ← All screens (shown/hidden with JS)
+/style.css ← All styles, animations, pixel art
+/game.js ← All game logic, questions, events
+/images/zack.png ← Zack's face photo (user uploads)
+/audio/home_music.mp3
+/audio/regular_music.mp3
+/audio/starwars_music.mp3
