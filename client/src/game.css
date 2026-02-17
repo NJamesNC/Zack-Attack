@@ -1,0 +1,858 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Open Sans', sans-serif;
+}
+
+/* ═══════════════════════════════════════════
+   HOME SCREEN
+   ═══════════════════════════════════════════ */
+.home-screen {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(180deg, #0a0a0a 0%, #1a0a0a 40%, #0a0a0a 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.home-decorations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.home-deco {
+  position: absolute;
+  opacity: 0.35;
+  animation: floatSlow 6s ease-in-out infinite;
+}
+.deco-1 { top: 5%; left: 5%; animation-delay: 0s; }
+.deco-2 { top: 8%; right: 8%; animation-delay: 1s; }
+.deco-3 { top: 25%; left: 3%; animation-delay: 0.5s; }
+.deco-4 { top: 20%; right: 4%; animation-delay: 1.5s; }
+.deco-5 { bottom: 20%; left: 4%; animation-delay: 2s; }
+.deco-6 { bottom: 25%; right: 5%; animation-delay: 0.8s; }
+.deco-7 { bottom: 8%; left: 10%; animation-delay: 1.2s; }
+.deco-8 { bottom: 5%; right: 10%; animation-delay: 0.3s; }
+
+.home-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 20px;
+  max-width: 600px;
+  width: 100%;
+}
+
+/* Title */
+.game-title {
+  font-family: 'Press Start 2P', monospace;
+  text-align: center;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.game-title span:first-child {
+  font-size: clamp(1.2rem, 4vw, 2.2rem);
+  color: #ff2222;
+  text-shadow:
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    2px 2px 0 #000,
+    0 0 20px rgba(255, 34, 34, 0.5),
+    0 0 40px rgba(255, 34, 34, 0.3);
+}
+.title-sub {
+  font-size: clamp(0.7rem, 2.5vw, 1.2rem);
+  color: #ff4444;
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 0 15px rgba(255, 68, 68, 0.4);
+}
+
+/* Zack Portrait */
+.zack-portrait {
+  width: clamp(100px, 25vw, 160px);
+  height: clamp(100px, 25vw, 160px);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid #ff3333;
+  box-shadow: 0 0 30px rgba(255, 51, 51, 0.5), 0 0 60px rgba(255, 51, 51, 0.2);
+  animation: portraitPulse 3s ease-in-out infinite;
+}
+.zack-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Menu */
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+.menu-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Pixel Buttons */
+.pixel-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.5rem, 1.8vw, 0.7rem);
+  padding: 12px 20px;
+  background: #222;
+  color: #aaa;
+  border: 2px solid #444;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+  position: relative;
+  image-rendering: pixelated;
+}
+.pixel-btn:hover {
+  background: #333;
+  border-color: #666;
+  color: #ddd;
+  transform: translateY(-1px);
+}
+.pixel-btn:active {
+  transform: translateY(1px);
+}
+.pixel-btn-active {
+  background: #aa1111;
+  color: #fff;
+  border-color: #ff3333;
+  box-shadow: 0 0 15px rgba(255, 51, 51, 0.4);
+}
+.pixel-btn-start {
+  background: #cc1111;
+  color: #fff;
+  border-color: #ff4444;
+  font-size: clamp(0.6rem, 2vw, 0.85rem);
+  padding: 14px 36px;
+  margin-top: 8px;
+  box-shadow: 0 0 20px rgba(255, 51, 51, 0.4);
+  animation: startPulse 2s ease-in-out infinite;
+}
+.pixel-btn-start:hover {
+  background: #ee2222;
+  box-shadow: 0 0 30px rgba(255, 51, 51, 0.6);
+}
+
+/* ═══════════════════════════════════════════
+   GAME SCREEN - REGULAR THEME
+   ═══════════════════════════════════════════ */
+.game-screen {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.regular-theme {
+  background: linear-gradient(180deg, #1a0a00 0%, #2a1508 30%, #1a0a00 100%);
+}
+.starwars-theme {
+  background: #000;
+}
+
+/* Home Button */
+.home-button {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  padding: 8px 12px;
+  background: rgba(0,0,0,0.6);
+  color: #ccc;
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: all 0.15s;
+}
+.home-button:hover {
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  border-color: rgba(255,255,255,0.4);
+}
+
+/* Star Field */
+.star-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  0% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+
+/* Death Star */
+.death-star {
+  position: absolute;
+  top: 10px;
+  right: 60px;
+  z-index: 2;
+  animation: deathStarFloat 8s ease-in-out infinite;
+}
+.death-star-body, .death-star-body-end {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #666, #333 60%, #222);
+  position: relative;
+  box-shadow: 0 0 20px rgba(100,100,100,0.3);
+}
+.death-star-band, .death-star-band-end {
+  position: absolute;
+  top: 48%;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #555;
+}
+.death-star-dish, .death-star-dish-end {
+  position: absolute;
+  top: 20%;
+  left: 15%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #777, #444);
+  border: 1px solid #555;
+}
+
+/* Floating Zack Head */
+.game-top-area {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding-top: 60px;
+  z-index: 5;
+}
+.zack-floating-container {
+  position: relative;
+  width: clamp(80px, 18vw, 120px);
+  height: clamp(80px, 18vw, 120px);
+}
+.zack-floating {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  animation: floatHead 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+}
+.vader-helmet {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Game Middle Area */
+.game-middle-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px;
+  z-index: 5;
+  overflow-y: auto;
+}
+
+/* Score Bar */
+.score-bar {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 8px;
+}
+.score-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  color: #aaa;
+}
+.score-active {
+  border-color: #ff4444;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255,68,68,0.3);
+}
+.score-label {
+  color: #888;
+}
+.score-value {
+  color: #ff4444;
+  font-size: 0.75rem;
+}
+
+/* Turn Indicator */
+.turn-indicator {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  color: #ff8844;
+  margin-bottom: 8px;
+  animation: blink 1s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Question Box */
+.question-box {
+  width: 100%;
+  max-width: 560px;
+  background: rgba(20, 10, 0, 0.8);
+  border: 2px solid #663311;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.question-box-sw {
+  background: rgba(0, 0, 20, 0.8);
+  border-color: #334;
+}
+.question-number {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  color: #888;
+  text-align: center;
+}
+.starwars-theme .question-number {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+}
+.question-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.5rem, 1.6vw, 0.65rem);
+  color: #eee;
+  line-height: 1.8;
+  text-align: center;
+}
+.starwars-theme .question-text {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 500;
+  font-size: clamp(0.7rem, 2vw, 0.85rem);
+  line-height: 1.6;
+}
+
+/* Choices */
+.choices-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 480px) {
+  .choices-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.choice-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.4rem, 1.3vw, 0.55rem);
+  padding: 10px 12px;
+  background: #1a1008;
+  color: #ccc;
+  border: 1px solid #553311;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.6;
+  transition: all 0.15s;
+}
+.choice-btn:hover:not(:disabled) {
+  background: #2a1a0a;
+  border-color: #884422;
+  color: #fff;
+}
+.choice-sw {
+  background: #0a0a1a;
+  border-color: #334;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 500;
+  font-size: clamp(0.55rem, 1.5vw, 0.7rem);
+}
+.choice-sw:hover:not(:disabled) {
+  background: #141428;
+  border-color: #558;
+}
+.choice-correct {
+  background: #0a3a0a !important;
+  border-color: #0f0 !important;
+  color: #0f0 !important;
+  box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+}
+.choice-wrong {
+  background: #3a0a0a !important;
+  border-color: #f00 !important;
+  color: #f44 !important;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+}
+.choice-reveal {
+  border-color: #0a0 !important;
+  color: #0a0 !important;
+}
+
+/* Bottom Player Figures */
+.game-bottom-area {
+  flex: 0 0 auto;
+  padding: 10px 20px 20px;
+  z-index: 5;
+}
+.player-figures {
+  display: flex;
+  justify-content: space-between;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.player-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.figure-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.4rem;
+  color: #888;
+}
+
+/* Star Wars decorations */
+.sw-decorations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.sw-deco {
+  position: absolute;
+  opacity: 0.25;
+  animation: floatSlow 7s ease-in-out infinite;
+}
+.sw-deco-1 { bottom: 10%; left: 3%; animation-delay: 0s; }
+.sw-deco-2 { top: 30%; right: 3%; animation-delay: 1s; }
+.sw-deco-3 { bottom: 5%; right: 10%; animation-delay: 2s; }
+.sw-deco-4 { top: 10%; left: 3%; animation-delay: 0.5s; }
+.sw-deco-5 { bottom: 20%; right: 3%; animation-delay: 1.5s; }
+
+/* ═══════════════════════════════════════════
+   END GAME SCREEN
+   ═══════════════════════════════════════════ */
+.endgame-screen {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  gap: 16px;
+}
+.endgame-screen.regular-theme {
+  background: linear-gradient(180deg, #1a0000 0%, #2a0505 50%, #0a0000 100%);
+}
+.endgame-screen.starwars-theme {
+  background: #000;
+}
+
+.endgame-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  z-index: 10;
+}
+
+/* Zack Endgame Head */
+.zack-endgame-container {
+  position: relative;
+  width: clamp(100px, 25vw, 150px);
+  height: clamp(100px, 25vw, 150px);
+  animation: floatHead 3s ease-in-out infinite;
+}
+.zack-endgame {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.8));
+}
+
+/* Red Eyes Effect */
+.zack-red-eyes {
+  animation: redEyesPulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes redEyesPulse {
+  0% { filter: drop-shadow(0 0 8px rgba(255,0,0,0.5)) brightness(1.1); }
+  100% { filter: drop-shadow(0 0 20px rgba(255,0,0,0.9)) brightness(1.3); }
+}
+
+/* Head Glows */
+.blue-glow .zack-endgame {
+  box-shadow: 0 0 40px rgba(68, 170, 255, 0.7), 0 0 80px rgba(68, 170, 255, 0.4);
+  filter: drop-shadow(0 0 20px rgba(68,170,255,0.6));
+}
+.yellow-glow .zack-endgame {
+  box-shadow: 0 0 40px rgba(255, 220, 0, 0.7), 0 0 80px rgba(255, 220, 0, 0.4);
+  filter: drop-shadow(0 0 20px rgba(255,220,0,0.6));
+}
+
+/* Laughing shake */
+.zack-laughing {
+  animation: laughShake 0.15s ease-in-out infinite;
+}
+@keyframes laughShake {
+  0% { transform: rotate(-2deg) translateX(-2px); }
+  50% { transform: rotate(2deg) translateX(2px); }
+  100% { transform: rotate(-2deg) translateX(-2px); }
+}
+
+/* Vader Helmet End */
+.vader-helmet-end {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Speech Bubble */
+.speech-bubble {
+  max-width: 420px;
+  padding: 14px 18px;
+  background: rgba(20,5,0,0.9);
+  border: 2px solid #aa3333;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.4rem, 1.4vw, 0.55rem);
+  color: #ff6644;
+  line-height: 2;
+  text-align: center;
+  animation: fadeSlideIn 0.5s ease-out;
+  z-index: 10;
+}
+.speech-sw {
+  background: rgba(0,0,20,0.9);
+  border-color: #336;
+  color: #8af;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.6rem, 1.6vw, 0.75rem);
+  line-height: 1.7;
+}
+
+/* Eye Lasers (Regular Mode) */
+.eye-laser {
+  position: absolute;
+  width: 4px;
+  height: 50vh;
+  top: 100%;
+  background: linear-gradient(180deg, #ff0000, rgba(255,0,0,0.1));
+  box-shadow: 0 0 12px rgba(255,0,0,0.8), 0 0 24px rgba(255,0,0,0.4);
+  animation: laserFire 0.8s ease-out forwards;
+  z-index: 20;
+}
+.eye-laser-left {
+  left: 38%;
+}
+.eye-laser-right {
+  left: 58%;
+}
+
+/* Zack Laser Beam (regular - center) */
+.zack-laser-beam {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: 6px;
+  height: 0;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #ff0000, rgba(255,0,0,0.2));
+  box-shadow: 0 0 20px rgba(255,0,0,0.8), 0 0 40px rgba(255,0,0,0.4);
+  animation: laserGrow 0.6s ease-out forwards;
+  z-index: 15;
+}
+
+/* Death Star Laser (Star Wars) */
+.death-star-laser {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 8px;
+  height: 0;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #00ff00, rgba(0,255,0,0.2));
+  box-shadow: 0 0 20px rgba(0,255,0,0.8), 0 0 40px rgba(0,255,0,0.4);
+  animation: laserGrow 0.6s ease-out forwards;
+  z-index: 15;
+}
+
+@keyframes laserFire {
+  0% { height: 0; opacity: 1; }
+  100% { height: 50vh; opacity: 0.8; }
+}
+@keyframes laserGrow {
+  0% { height: 0; opacity: 1; }
+  100% { height: 55vh; opacity: 0.7; }
+}
+
+/* Death Star Endgame */
+.death-star-endgame {
+  width: 80px;
+  height: 80px;
+  z-index: 5;
+}
+.death-star-body-end {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #666, #333 60%, #222);
+  position: relative;
+  box-shadow: 0 0 20px rgba(100,100,100,0.3);
+}
+.death-star-band-end {
+  position: absolute;
+  top: 48%;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #555;
+}
+.death-star-dish-end {
+  position: absolute;
+  top: 20%;
+  left: 15%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #777, #444);
+  border: 1px solid #555;
+}
+.death-star-charging .death-star-dish-end {
+  animation: dishCharge 1s ease-in-out infinite;
+  box-shadow: 0 0 20px rgba(0,255,0,0.6);
+}
+.death-star-fired .death-star-dish-end {
+  box-shadow: 0 0 30px rgba(0,255,0,0.9);
+}
+@keyframes dishCharge {
+  0% { box-shadow: 0 0 5px rgba(0,255,0,0.2); }
+  50% { box-shadow: 0 0 25px rgba(0,255,0,0.8); }
+  100% { box-shadow: 0 0 5px rgba(0,255,0,0.2); }
+}
+
+/* Endgame Scores */
+.endgame-scores {
+  text-align: center;
+  z-index: 10;
+}
+.final-score-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: #888;
+  margin-bottom: 6px;
+}
+.final-score-value {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.2rem;
+  color: #ff4444;
+}
+.final-scores-dual {
+  display: flex;
+  gap: 16px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  color: #ff4444;
+}
+
+/* Endgame Figures */
+.endgame-figures {
+  display: flex;
+  gap: 40px;
+  z-index: 10;
+}
+.endgame-figure {
+  transition: all 0.3s;
+}
+
+/* Game Over Text */
+.game-over-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1.2rem, 5vw, 2.5rem);
+  color: #ff0000;
+  text-shadow:
+    0 0 20px rgba(255,0,0,0.8),
+    0 0 40px rgba(255,0,0,0.4),
+    0 0 60px rgba(255,0,0,0.2);
+  animation: gameOverSlide 1s ease-out;
+  z-index: 20;
+}
+.game-over-sw {
+  color: #00ff00;
+  text-shadow:
+    0 0 20px rgba(0,255,0,0.8),
+    0 0 40px rgba(0,255,0,0.4),
+    0 0 60px rgba(0,255,0,0.2);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+}
+@keyframes gameOverSlide {
+  0% { transform: translateX(-100vw); opacity: 0; }
+  60% { transform: translateX(10px); opacity: 1; }
+  80% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+
+/* Endgame Buttons */
+.endgame-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  z-index: 20;
+}
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════ */
+@keyframes floatHead {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+@keyframes portraitPulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(255, 51, 51, 0.5), 0 0 60px rgba(255, 51, 51, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(255, 51, 51, 0.7), 0 0 80px rgba(255, 51, 51, 0.3); }
+}
+@keyframes startPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(255, 51, 51, 0.4); }
+  50% { box-shadow: 0 0 35px rgba(255, 51, 51, 0.7); }
+}
+@keyframes fadeSlideIn {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes deathStarFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+/* ═══════════════════════════════════════════
+   MOBILE RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .game-title span:first-child {
+    font-size: 1rem;
+  }
+  .title-sub {
+    font-size: 0.6rem;
+  }
+  .zack-portrait {
+    width: 100px;
+    height: 100px;
+  }
+  .pixel-btn {
+    font-size: 0.45rem;
+    padding: 10px 14px;
+  }
+  .pixel-btn-start {
+    font-size: 0.55rem;
+    padding: 12px 24px;
+  }
+  .question-text {
+    font-size: 0.48rem;
+  }
+  .choice-btn {
+    font-size: 0.4rem;
+    padding: 8px 10px;
+  }
+  .speech-bubble {
+    font-size: 0.4rem;
+    max-width: 90vw;
+    padding: 10px 14px;
+  }
+  .home-deco {
+    opacity: 0.2;
+  }
+  .sw-deco {
+    opacity: 0.15;
+  }
+  .death-star {
+    right: 20px;
+    top: 5px;
+  }
+  .death-star-body {
+    width: 50px;
+    height: 50px;
+  }
+  .death-star-dish {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-height: 700px) {
+  .game-top-area {
+    padding-top: 45px;
+  }
+  .zack-floating-container {
+    width: 70px;
+    height: 70px;
+  }
+  .question-box {
+    padding: 10px;
+    gap: 8px;
+  }
+}
