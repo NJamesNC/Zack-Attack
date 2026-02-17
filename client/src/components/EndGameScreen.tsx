@@ -58,6 +58,26 @@ function getStarWarsEndGame(score: number) {
   };
 }
 
+function AshPile() {
+  return (
+    <div className="ash-pile-container">
+      <svg width="48" height="20" viewBox="0 0 48 20" className="ash-pile-svg">
+        <ellipse cx="24" cy="16" rx="22" ry="4" fill="#3a3a3a" />
+        <ellipse cx="24" cy="14" rx="18" ry="5" fill="#4a4a4a" />
+        <ellipse cx="24" cy="12" rx="14" ry="4" fill="#555" />
+        <ellipse cx="20" cy="11" rx="5" ry="3" fill="#4a4a4a" />
+        <ellipse cx="28" cy="10" rx="4" ry="2.5" fill="#505050" />
+        <ellipse cx="24" cy="9" rx="3" ry="2" fill="#5a5a5a" />
+        <rect x="14" y="8" width="2" height="4" rx="0.5" fill="#666" transform="rotate(-15 15 10)" />
+        <rect x="30" y="7" width="1.5" height="5" rx="0.5" fill="#666" transform="rotate(10 31 10)" />
+        <circle cx="18" cy="13" r="0.8" fill="#777" />
+        <circle cx="29" cy="14" r="0.6" fill="#777" />
+        <circle cx="24" cy="15" r="0.5" fill="#6a6a6a" />
+      </svg>
+    </div>
+  );
+}
+
 function playLaserSound(muted: boolean) {
   if (muted) return;
   try {
@@ -96,7 +116,7 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
   const totalScore = playerCount === 2 ? scores[0] + scores[1] : scores[0];
   const endGame = isStarWars ? getStarWarsEndGame(totalScore) : getRegularEndGame(totalScore);
 
-  const [phase, setPhase] = useState<"speech" | "charge" | "laser" | "skeleton" | "gameover">("speech");
+  const [phase, setPhase] = useState<"speech" | "charge" | "laser" | "skeleton" | "ash" | "gameover">("speech");
   const [showSpeech, setShowSpeech] = useState(false);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
@@ -109,11 +129,13 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
       playLaserSound(mutedRef.current);
     }, 4500);
     const t4 = setTimeout(() => setPhase("skeleton"), 5500);
-    const t5 = setTimeout(() => setPhase("gameover"), 6500);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); clearTimeout(t5); };
+    const t5 = setTimeout(() => setPhase("ash"), 6500);
+    const t6 = setTimeout(() => setPhase("gameover"), 7800);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); clearTimeout(t5); clearTimeout(t6); };
   }, []);
 
-  const isDead = phase === "skeleton" || phase === "gameover";
+  const isDead = phase === "skeleton" || phase === "ash" || phase === "gameover";
+  const isAsh = phase === "ash" || phase === "gameover";
 
   return (
     <div className={`endgame-screen ${isStarWars ? "starwars-theme" : "regular-theme"}`} data-testid="screen-endgame">
@@ -129,7 +151,7 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
           </div>
         )}
 
-        <div className={`zack-endgame-container ${endGame.headGlow} ${phase === "laser" || phase === "skeleton" || phase === "gameover" ? "zack-laughing" : ""}`}>
+        <div className={`zack-endgame-container ${endGame.headGlow} ${phase === "laser" || phase === "skeleton" || phase === "ash" || phase === "gameover" ? "zack-laughing" : ""}`}>
           <img
             src={isStarWars ? zackVaderImg : "/images/zack.png"}
             alt="Zack"
@@ -172,12 +194,12 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
       </div>
 
       <div className="endgame-figures">
-        <div className="endgame-figure" data-testid="img-endgame-player-1">
-          <PixelCharacter player={1} dead={isDead} starwars={isStarWars} />
+        <div className={`endgame-figure ${phase === "skeleton" ? "skeleton-collapse" : ""}`} data-testid="img-endgame-player-1">
+          {isAsh ? <AshPile /> : <PixelCharacter player={1} dead={isDead} starwars={isStarWars} />}
         </div>
         {playerCount === 2 && (
-          <div className="endgame-figure" data-testid="img-endgame-player-2">
-            <PixelCharacter player={2} dead={isDead} starwars={isStarWars} />
+          <div className={`endgame-figure ${phase === "skeleton" ? "skeleton-collapse" : ""}`} data-testid="img-endgame-player-2">
+            {isAsh ? <AshPile /> : <PixelCharacter player={2} dead={isDead} starwars={isStarWars} />}
           </div>
         )}
       </div>

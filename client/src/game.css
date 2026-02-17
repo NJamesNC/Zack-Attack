@@ -727,6 +727,24 @@ body {
 .endgame-figure {
   transition: all 0.3s;
 }
+.skeleton-collapse {
+  animation: skeletonCollapse 1s ease-in forwards;
+}
+@keyframes skeletonCollapse {
+  0% { transform: scaleY(1) scaleX(1); opacity: 1; }
+  30% { transform: scaleY(0.7) scaleX(1.1); opacity: 0.9; }
+  60% { transform: scaleY(0.3) scaleX(1.3); opacity: 0.6; }
+  80% { transform: scaleY(0.1) scaleX(1.5); opacity: 0.3; }
+  100% { transform: scaleY(0) scaleX(1.6); opacity: 0; }
+}
+.ash-pile-container {
+  animation: ashAppear 0.5s ease-out forwards;
+}
+@keyframes ashAppear {
+  0% { opacity: 0; transform: scale(0.5); }
+  60% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
 
 /* Game Over Text */
 .game-over-text {
