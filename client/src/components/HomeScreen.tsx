@@ -31,6 +31,15 @@ export default function HomeScreen({
 
       <div className="home-content">
         <h1 className="game-title" data-testid="text-game-title">
+          <svg className="title-lightning-bolt" viewBox="0 0 80 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon
+              points="45,0 15,90 35,90 10,200 70,80 45,80 65,0"
+              fill="#000"
+              stroke="#ffdd00"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+          </svg>
           <span>Zack-Attack</span>
           <span className="title-sub">Movie Trivia Game!</span>
         </h1>

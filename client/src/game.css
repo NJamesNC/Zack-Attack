@@ -67,26 +67,54 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  position: relative;
 }
-.game-title span:first-child {
+.title-lightning-bolt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 180%;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 221, 0, 0.6));
+}
+.game-title span {
+  position: relative;
+  z-index: 1;
+}
+.game-title span:first-of-type {
   font-size: clamp(1.2rem, 4vw, 2.2rem);
   color: #ff2222;
+  -webkit-text-stroke: 2px #fff;
+  paint-order: stroke fill;
   text-shadow:
-    -2px -2px 0 #000,
-    2px -2px 0 #000,
-    -2px 2px 0 #000,
-    2px 2px 0 #000,
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
+    2px 2px 0 #fff,
+    -3px -3px 0 #000,
+    3px -3px 0 #000,
+    -3px 3px 0 #000,
+    3px 3px 0 #000,
     0 0 20px rgba(255, 34, 34, 0.5),
     0 0 40px rgba(255, 34, 34, 0.3);
 }
 .title-sub {
   font-size: clamp(0.7rem, 2.5vw, 1.2rem);
   color: #ff4444;
+  -webkit-text-stroke: 1px #fff;
+  paint-order: stroke fill;
   text-shadow:
-    -1px -1px 0 #000,
-    1px -1px 0 #000,
-    -1px 1px 0 #000,
-    1px 1px 0 #000,
+    -1px -1px 0 #fff,
+    1px -1px 0 #fff,
+    -1px 1px 0 #fff,
+    1px 1px 0 #fff,
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    2px 2px 0 #000,
     0 0 15px rgba(255, 68, 68, 0.4);
 }
 
@@ -815,7 +843,10 @@ body {
    MOBILE RESPONSIVE
    ═══════════════════════════════════════════ */
 @media (max-width: 600px) {
-  .game-title span:first-child {
+  .title-lightning-bolt {
+    width: 40px;
+  }
+  .game-title span:first-of-type {
     font-size: 1rem;
   }
   .title-sub {
