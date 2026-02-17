@@ -78,6 +78,32 @@ function AshPile() {
   );
 }
 
+function speakMessage(message: string, muted: boolean, onDone?: () => void) {
+  if (muted || typeof window.speechSynthesis === "undefined") {
+    onDone?.();
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.pitch = 0.3;
+    utterance.rate = 0.85;
+    utterance.volume = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find(v =>
+      /google us english|microsoft david|microsoft mark|english.*male/i.test(v.name)
+    ) || voices.find(v => v.lang.startsWith("en"));
+    if (preferredVoice) utterance.voice = preferredVoice;
+    if (onDone) {
+      utterance.onend = () => onDone();
+      utterance.onerror = () => onDone();
+    }
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    onDone?.();
+  }
+}
+
 function playLaserSound(muted: boolean) {
   if (muted) return;
   try {
@@ -122,16 +148,43 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
   mutedRef.current = muted;
 
   useEffect(() => {
-    const t1 = setTimeout(() => setShowSpeech(true), 300);
-    const t2 = setTimeout(() => setPhase("charge"), 3500);
-    const t3 = setTimeout(() => {
-      setPhase("laser");
-      playLaserSound(mutedRef.current);
-    }, 4500);
-    const t4 = setTimeout(() => setPhase("skeleton"), 5500);
-    const t5 = setTimeout(() => setPhase("ash"), 6500);
-    const t6 = setTimeout(() => setPhase("gameover"), 7800);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); clearTimeout(t5); clearTimeout(t6); };
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let cancelled = false;
+    let sequenceStarted = false;
+
+    function startActionSequence() {
+      if (cancelled || sequenceStarted) return;
+      sequenceStarted = true;
+      const t2 = setTimeout(() => setPhase("charge"), 500);
+      const t3 = setTimeout(() => {
+        setPhase("laser");
+        playLaserSound(mutedRef.current);
+      }, 1500);
+      const t4 = setTimeout(() => setPhase("skeleton"), 2500);
+      const t5 = setTimeout(() => setPhase("ash"), 3500);
+      const t6 = setTimeout(() => setPhase("gameover"), 4800);
+      timers.push(t2, t3, t4, t5, t6);
+    }
+
+    const t1 = setTimeout(() => {
+      setShowSpeech(true);
+      const minDelay = setTimeout(startActionSequence, 4000);
+      timers.push(minDelay);
+      speakMessage(endGame.message, mutedRef.current, () => {
+        clearTimeout(minDelay);
+        const postSpeechDelay = setTimeout(startActionSequence, 800);
+        timers.push(postSpeechDelay);
+      });
+    }, 300);
+    timers.push(t1);
+
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+      if (typeof window.speechSynthesis !== "undefined") {
+        window.speechSynthesis.cancel();
+      }
+    };
   }, []);
 
   const isDead = phase === "skeleton" || phase === "ash" || phase === "gameover";
