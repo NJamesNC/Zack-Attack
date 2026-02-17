@@ -61,7 +61,7 @@ function getStarWarsEndGame(score: number) {
 function AshPile() {
   return (
     <div className="ash-pile-container">
-      <svg width="48" height="20" viewBox="0 0 48 20" className="ash-pile-svg">
+      <svg width="96" height="40" viewBox="0 0 48 20" className="ash-pile-svg">
         <ellipse cx="24" cy="16" rx="22" ry="4" fill="#3a3a3a" />
         <ellipse cx="24" cy="14" rx="18" ry="5" fill="#4a4a4a" />
         <ellipse cx="24" cy="12" rx="14" ry="4" fill="#555" />

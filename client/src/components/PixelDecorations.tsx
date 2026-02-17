@@ -197,7 +197,7 @@ export default function PixelDecoration({ type, className, style }: PixelDecorat
 export function PixelCharacter({ player, dead, starwars }: { player: 1 | 2; dead?: boolean; starwars?: boolean }) {
   if (dead) {
     return (
-      <svg width="32" height="48" viewBox="0 0 32 48">
+      <svg width="64" height="96" viewBox="0 0 32 48">
         <circle cx="16" cy="10" r="8" fill="none" stroke="#ccc" strokeWidth="1.5" />
         <line x1="11" y1="7" x2="14" y2="10" stroke="#ccc" strokeWidth="1.5" />
         <line x1="14" y1="7" x2="11" y2="10" stroke="#ccc" strokeWidth="1.5" />
@@ -219,7 +219,7 @@ export function PixelCharacter({ player, dead, starwars }: { player: 1 | 2; dead
 
   if (starwars) {
     return (
-      <svg width="32" height="48" viewBox="0 0 32 48">
+      <svg width="64" height="96" viewBox="0 0 32 48">
         <circle cx="16" cy="8" r="6" fill="#f5d5a0" />
         <circle cx="13" cy="7" r="1.2" fill="#333" />
         <circle cx="19" cy="7" r="1.2" fill="#333" />
@@ -234,7 +234,7 @@ export function PixelCharacter({ player, dead, starwars }: { player: 1 | 2; dead
   }
 
   return (
-    <svg width="32" height="48" viewBox="0 0 32 48">
+    <svg width="64" height="96" viewBox="0 0 32 48">
       <circle cx="16" cy="8" r="6" fill="#f5d5a0" />
       <circle cx="13" cy="7" r="1.2" fill="#333" />
       <circle cx="19" cy="7" r="1.2" fill="#333" />
