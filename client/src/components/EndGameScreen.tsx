@@ -229,9 +229,6 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
       {(phase === "laser" || phase === "skeleton") && isStarWars && (
         <div className="death-star-laser" />
       )}
-      {(phase === "laser" || phase === "skeleton") && !isStarWars && (
-        <div className="zack-laser-beam" />
-      )}
 
       <div className="endgame-scores" data-testid="text-final-scores">
         <div className="final-score-label">Final Score</div>
