@@ -211,6 +211,12 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
             className={`zack-endgame ${phase !== "speech" ? "zack-red-eyes" : ""}`}
             data-testid="img-zack-endgame"
           />
+          {!isStarWars && (phase === "charge" || phase === "laser" || phase === "skeleton") && (
+            <>
+              <div className="eye-glow eye-glow-left" />
+              <div className="eye-glow eye-glow-right" />
+            </>
+          )}
           {!isStarWars && (phase === "laser" || phase === "skeleton") && (
             <>
               <div className="eye-laser eye-laser-left" />

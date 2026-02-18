@@ -555,13 +555,44 @@ body {
   filter: drop-shadow(0 4px 16px rgba(0,0,0,0.8));
 }
 
-/* Red Eyes Effect */
+/* Red Eyes Effect (whole head glow) */
 .zack-red-eyes {
   animation: redEyesPulse 0.5s ease-in-out infinite alternate;
 }
 @keyframes redEyesPulse {
   0% { filter: drop-shadow(0 0 12px rgba(255,0,0,0.7)) drop-shadow(0 0 4px rgba(255,0,0,1)) brightness(1.15); }
   100% { filter: drop-shadow(0 0 30px rgba(255,0,0,1)) drop-shadow(0 0 8px rgba(255,0,0,1)) brightness(1.4); }
+}
+
+/* Glowing Red Eyeball Dots */
+.eye-glow {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff0000 30%, rgba(255,0,0,0.6) 60%, transparent 100%);
+  box-shadow: 0 0 12px 4px rgba(255,0,0,0.9), 0 0 24px 8px rgba(255,0,0,0.5), 0 0 40px 12px rgba(255,0,0,0.3);
+  animation: eyeGlowPulse 0.4s ease-in-out infinite alternate;
+  z-index: 5;
+  pointer-events: none;
+}
+.eye-glow-left {
+  top: 42%;
+  left: 35%;
+}
+.eye-glow-right {
+  top: 42%;
+  left: 55%;
+}
+@keyframes eyeGlowPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 12px 4px rgba(255,0,0,0.9), 0 0 24px 8px rgba(255,0,0,0.5);
+  }
+  100% {
+    transform: scale(1.3);
+    box-shadow: 0 0 18px 6px rgba(255,0,0,1), 0 0 36px 12px rgba(255,0,0,0.7), 0 0 50px 16px rgba(255,0,0,0.3);
+  }
 }
 
 /* Head Glows */
