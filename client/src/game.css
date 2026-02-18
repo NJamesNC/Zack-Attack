@@ -71,14 +71,14 @@ body {
 }
 .title-lightning-bolt {
   position: absolute;
-  left: 50%;
+  left: 43%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 60px;
-  height: 180%;
+  width: 80px;
+  height: 220%;
   z-index: 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 6px rgba(255, 221, 0, 0.6));
+  filter: drop-shadow(0 0 8px rgba(255, 221, 0, 0.7));
 }
 .game-title span {
   position: relative;
@@ -830,7 +830,7 @@ body {
    ═══════════════════════════════════════════ */
 @media (max-width: 600px) {
   .title-lightning-bolt {
-    width: 40px;
+    width: 55px;
   }
   .game-title span:first-of-type {
     font-size: 1rem;
