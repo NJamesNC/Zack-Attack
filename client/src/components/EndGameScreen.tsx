@@ -201,6 +201,9 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
               <div className="death-star-band-end" />
               <div className="death-star-dish-end" />
             </div>
+            {(phase === "laser" || phase === "skeleton") && (
+              <div className="death-star-laser" />
+            )}
           </div>
         )}
 
@@ -231,10 +234,6 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
           </div>
         )}
       </div>
-
-      {(phase === "laser" || phase === "skeleton") && isStarWars && (
-        <div className="death-star-laser" />
-      )}
 
       <div className="endgame-scores" data-testid="text-final-scores">
         <div className="final-score-label">Final Score</div>

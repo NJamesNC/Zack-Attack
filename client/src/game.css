@@ -674,8 +674,8 @@ body {
 /* Death Star Laser (Star Wars) */
 .death-star-laser {
   position: absolute;
-  left: 50%;
-  top: 20%;
+  left: 26%;
+  top: 42%;
   width: 8px;
   height: 0;
   transform: translateX(-50%);
@@ -696,9 +696,11 @@ body {
 
 /* Death Star Endgame */
 .death-star-endgame {
+  position: relative;
   width: 80px;
   height: 80px;
   z-index: 5;
+  overflow: visible;
 }
 .death-star-body-end {
   width: 80px;
