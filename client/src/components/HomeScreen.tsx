@@ -14,7 +14,7 @@ interface HomeScreenProps {
 function LeaderboardTable({ title, scores, isStarWars }: { title: string; scores: HighScore[]; isStarWars: boolean }) {
   return (
     <div className={`leaderboard-panel ${isStarWars ? "leaderboard-sw" : "leaderboard-reg"}`} data-testid={`leaderboard-${isStarWars ? "starwars" : "regular"}`}>
-      <div className="leaderboard-title">{title}</div>
+      <div className="leaderboard-title">{title} <span className="leaderboard-acronym">Z.A.J.A.T.S.</span></div>
       <div className="leaderboard-list">
         <div className="leaderboard-header">
           <span className="lb-rank">#</span>
