@@ -205,10 +205,7 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
 
     const t1 = setTimeout(() => {
       setShowSpeech(true);
-      const minDelay = setTimeout(startActionSequence, 4000);
-      timers.push(minDelay);
       speakMessage(endGame.message, mutedRef.current, () => {
-        clearTimeout(minDelay);
         const postSpeechDelay = setTimeout(startActionSequence, 800);
         timers.push(postSpeechDelay);
       });
