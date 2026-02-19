@@ -25,7 +25,7 @@ function LeaderboardTable({ title, scores, isStarWars }: { title: string; scores
           <div className="leaderboard-empty">No scores yet</div>
         )}
         {scores.map((s, i) => (
-          <div key={s.id} className={`leaderboard-row ${i === 0 ? "lb-gold" : i === 1 ? "lb-silver" : i === 2 ? "lb-bronze" : ""}`} data-testid={`leaderboard-row-${i}`}>
+          <div key={s.id} className={`leaderboard-row ${i === 0 ? "lb-gold" : i === 1 ? "lb-silver" : i === 2 ? "lb-bronze" : ""}`} data-testid={`leaderboard-row-${isStarWars ? "sw" : "reg"}-${i}`}>
             <span className="lb-rank">{i + 1}</span>
             <span className="lb-name">{s.initials}</span>
             <span className="lb-score">{s.score}/10</span>
