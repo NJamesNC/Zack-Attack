@@ -158,11 +158,14 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
     fetch(`/api/high-scores/${mode}/lowest`)
       .then(r => r.json())
       .then(data => {
-        const qualifiesForBoard = data.lowestScore === -1 || totalScore > data.lowestScore;
+        const qualifiesForBoard = data.lowestScore === -1 || totalScore >= data.lowestScore;
         setQualifies(qualifiesForBoard);
         if (qualifiesForBoard) setShowInitials(true);
       })
-      .catch(() => setQualifies(false));
+      .catch(() => {
+        setQualifies(true);
+        setShowInitials(true);
+      });
   }, [phase]);
 
   const submitScore = async () => {
