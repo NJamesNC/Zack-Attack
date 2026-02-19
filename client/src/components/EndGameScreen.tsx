@@ -3,6 +3,7 @@ import { type GameMode, type PlayerCount } from "@/lib/gameState";
 import { PixelCharacter } from "./PixelDecorations";
 import StarField from "./StarField";
 import { Home } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 import zackVaderImg from "@assets/Picsart_26-02-17_01-51-02-785_1771314736388.png";
 
 interface EndGameScreenProps {
@@ -141,11 +142,44 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
   const isStarWars = gameMode === "starwars";
   const totalScore = playerCount === 2 ? scores[0] + scores[1] : scores[0];
   const endGame = isStarWars ? getStarWarsEndGame(totalScore) : getRegularEndGame(totalScore);
+  const mode = isStarWars ? "starwars" : "regular";
 
   const [phase, setPhase] = useState<"speech" | "charge" | "laser" | "skeleton" | "ash" | "gameover">("speech");
   const [showSpeech, setShowSpeech] = useState(false);
+  const [initials, setInitials] = useState("");
+  const [showInitials, setShowInitials] = useState(false);
+  const [scoreSubmitted, setScoreSubmitted] = useState(false);
+  const [qualifies, setQualifies] = useState<boolean | null>(null);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
+
+  useEffect(() => {
+    if (phase !== "gameover" || qualifies !== null) return;
+    fetch(`/api/high-scores/${mode}/lowest`)
+      .then(r => r.json())
+      .then(data => {
+        const qualifiesForBoard = data.lowestScore === -1 || totalScore > data.lowestScore;
+        setQualifies(qualifiesForBoard);
+        if (qualifiesForBoard) setShowInitials(true);
+      })
+      .catch(() => setQualifies(false));
+  }, [phase]);
+
+  const submitScore = async () => {
+    if (initials.trim().length === 0) return;
+    try {
+      await apiRequest("POST", "/api/high-scores", {
+        initials: initials.toUpperCase().slice(0, 3),
+        score: totalScore,
+        mode,
+      });
+      setScoreSubmitted(true);
+      setShowInitials(false);
+    } catch {
+      setScoreSubmitted(true);
+      setShowInitials(false);
+    }
+  };
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -264,6 +298,35 @@ export default function EndGameScreen({ gameMode, playerCount, scores, muted, on
           <div className={`game-over-text ${isStarWars ? "game-over-sw" : ""}`} data-testid="text-game-over">
             GAME OVER
           </div>
+
+          {showInitials && (
+            <div className="initials-entry" data-testid="form-initials">
+              <div className="initials-label">NEW HIGH SCORE!</div>
+              <div className="initials-sublabel">Enter your initials:</div>
+              <div className="initials-input-row">
+                <input
+                  data-testid="input-initials"
+                  type="text"
+                  maxLength={3}
+                  value={initials}
+                  onChange={(e) => setInitials(e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase())}
+                  onKeyDown={(e) => { if (e.key === "Enter") submitScore(); }}
+                  className="initials-input"
+                  autoFocus
+                  placeholder="___"
+                />
+                <button data-testid="button-submit-initials" className="pixel-btn pixel-btn-start" onClick={submitScore}>
+                  OK
+                </button>
+              </div>
+            </div>
+          )}
+
+          {scoreSubmitted && (
+            <div className="initials-label" style={{ marginBottom: 8 }} data-testid="text-score-saved">
+              SCORE SAVED!
+            </div>
+          )}
 
           <div className="endgame-buttons">
             <button data-testid="button-play-again" className="pixel-btn pixel-btn-start" onClick={onPlayAgain}>

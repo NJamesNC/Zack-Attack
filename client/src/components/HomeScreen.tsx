@@ -1,4 +1,6 @@
+import { useState, useEffect } from "react";
 import { type GameMode, type PlayerCount } from "@/lib/gameState";
+import { type HighScore } from "@shared/schema";
 import PixelDecoration from "./PixelDecorations";
 
 interface HomeScreenProps {
@@ -9,6 +11,31 @@ interface HomeScreenProps {
   onStartGame: () => void;
 }
 
+function LeaderboardTable({ title, scores, isStarWars }: { title: string; scores: HighScore[]; isStarWars: boolean }) {
+  return (
+    <div className={`leaderboard-panel ${isStarWars ? "leaderboard-sw" : "leaderboard-reg"}`} data-testid={`leaderboard-${isStarWars ? "starwars" : "regular"}`}>
+      <div className="leaderboard-title">{title}</div>
+      <div className="leaderboard-list">
+        <div className="leaderboard-header">
+          <span className="lb-rank">#</span>
+          <span className="lb-name">NAME</span>
+          <span className="lb-score">SCORE</span>
+        </div>
+        {scores.length === 0 && (
+          <div className="leaderboard-empty">No scores yet</div>
+        )}
+        {scores.map((s, i) => (
+          <div key={s.id} className={`leaderboard-row ${i === 0 ? "lb-gold" : i === 1 ? "lb-silver" : i === 2 ? "lb-bronze" : ""}`} data-testid={`leaderboard-row-${i}`}>
+            <span className="lb-rank">{i + 1}</span>
+            <span className="lb-name">{s.initials}</span>
+            <span className="lb-score">{s.score}/10</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function HomeScreen({
   playerCount,
   gameMode,
@@ -16,6 +43,14 @@ export default function HomeScreen({
   onSetGameMode,
   onStartGame,
 }: HomeScreenProps) {
+  const [regularScores, setRegularScores] = useState<HighScore[]>([]);
+  const [starWarsScores, setStarWarsScores] = useState<HighScore[]>([]);
+
+  useEffect(() => {
+    fetch("/api/high-scores/regular").then(r => r.json()).then(setRegularScores).catch(() => {});
+    fetch("/api/high-scores/starwars").then(r => r.json()).then(setStarWarsScores).catch(() => {});
+  }, []);
+
   return (
     <div className="home-screen" data-testid="screen-home">
       <div className="home-decorations">
@@ -90,6 +125,11 @@ export default function HomeScreen({
           >
             START GAME
           </button>
+        </div>
+
+        <div className="leaderboards-container" data-testid="leaderboards">
+          <LeaderboardTable title="MOVIE TRIVIA" scores={regularScores} isStarWars={false} />
+          <LeaderboardTable title="STAR WARS" scores={starWarsScores} isStarWars={true} />
         </div>
       </div>
     </div>
